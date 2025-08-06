@@ -2,96 +2,139 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>カラフル花火</title>
+  <title>うれしい花火アプリ</title>
   <style>
-    body { margin: 0; overflow: hidden; background-color: black; }
-    canvas { display: block; }
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+    #inputArea {
+      position: absolute;
+      top: 30%;
+      width: 100%;
+      z-index: 10;
+    }
+    #canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
   </style>
 </head>
 <body>
-<canvas id="canvas"></canvas>
+  <div id="inputArea">
+    <h1>なにかうれしいことがありましたか？</h1>
+    <input type="text" id="happyInput" size="40">
+    <button onclick="startFireworks()">送信</button>
+  </div>
+  <canvas id="canvas"></canvas>
 
-<script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-let W = window.innerWidth;
-let H = window.innerHeight;
-canvas.width = W;
-canvas.height = H;
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
 
-class Particle {
-  constructor(x, y, color) {
-    this.x = x;
-    this.y = y;
-    this.radius = Math.random() * 2 + 1;
-    this.color = color;
-    this.angle = Math.random() * 2 * Math.PI;
-    this.speed = Math.random() * 5 + 2;
-    this.vx = Math.cos(this.angle) * this.speed;
-    this.vy = Math.sin(this.angle) * this.speed;
-    this.alpha = 1;
-    this.gravity = 0.05;
-  }
+    let fireworks = [];
+    let particles = [];
+    let isRunning = false;
 
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
-    this.vy += this.gravity;
-    this.alpha -= 0.01;
-  }
+    class Firework {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.targetY = Math.random() * canvas.height / 2;
+        this.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        this.speedY = -5 - Math.random() * 3;
+        this.exploded = false;
+      }
 
-  draw(ctx) {
-    ctx.globalAlpha = this.alpha;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
+      update() {
+        this.y += this.speedY;
+        if (this.y <= this.targetY && !this.exploded) {
+          this.explode();
+          this.exploded = true;
+        }
+      }
 
-  isDead() {
-    return this.alpha <= 0;
-  }
-}
+      draw() {
+        if (!this.exploded) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+        }
+      }
 
-let particles = [];
+      explode() {
+        for (let i = 0; i < 50; i++) {
+          particles.push(new Particle(this.x, this.y, this.color));
+        }
+      }
+    }
 
-function launchFirework() {
-  const colors = ['#ff3', '#f36', '#0cf', '#3f3', '#f93', '#f6f'];
-  const x = Math.random() * W;
-  const y = Math.random() * H / 2;
-  const color = colors[Math.floor(Math.random() * colors.length)];
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = Math.random() * 2 + 1;
+        this.color = color;
+        this.speedX = (Math.random() - 0.5) * 6;
+        this.speedY = (Math.random() - 0.5) * 6;
+        this.alpha = 1;
+      }
 
-  for (let i = 0; i < 100; i++) {
-    particles.push(new Particle(x, y, color));
-  }
-}
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= 0.02;
+      }
 
-// 毎秒1発以上の花火を発射
-setInterval(launchFirework, 600);
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
 
-function animate() {
-  ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
-  ctx.fillRect(0, 0, W, H);
+    function animate() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  particles = particles.filter(p => !p.isDead());
-  particles.forEach(p => {
-    p.update();
-    p.draw(ctx);
-  });
+      fireworks.forEach((f, i) => {
+        f.update();
+        f.draw();
+        if (f.exploded) fireworks.splice(i, 1);
+      });
 
-  requestAnimationFrame(animate);
-}
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.alpha <= 0) particles.splice(i, 1);
+      });
 
-animate();
+      requestAnimationFrame(animate);
+    }
 
-// ウィンドウサイズ変更時にキャンバスも調整
-window.addEventListener('resize', () => {
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = W;
-  canvas.height = H;
-});
-</script>
+    function startFireworks() {
+      document.getElementById('inputArea').style.display = 'none';
+
+      if (!isRunning) {
+        animate();
+        setInterval(() => {
+          fireworks.push(new Firework());
+        }, 500); // 0.5秒ごとに打ち上げ
+        isRunning = true;
+      }
+    }
+  </script>
 </body>
 </html>
