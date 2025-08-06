@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>カラフル花火</title>
+  <style>
+    body { margin: 0; overflow: hidden; background-color: black; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth;
+let H = window.innerHeight;
+canvas.width = W;
+canvas.height = H;
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.radius = Math.random() * 2 + 1;
+    this.color = color;
+    this.angle = Math.random() * 2 * Math.PI;
+    this.speed = Math.random() * 5 + 2;
+    this.vx = Math.cos(this.angle) * this.speed;
+    this.vy = Math.sin(this.angle) * this.speed;
+    this.alpha = 1;
+    this.gravity = 0.05;
+  }
+
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += this.gravity;
+    this.alpha -= 0.01;
+  }
+
+  draw(ctx) {
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  isDead() {
+    return this.alpha <= 0;
+  }
+}
+
+let particles = [];
+
+function launchFirework() {
+  const colors = ['#ff3', '#f36', '#0cf', '#3f3', '#f93', '#f6f'];
+  const x = Math.random() * W;
+  const y = Math.random() * H / 2;
+  const color = colors[Math.floor(Math.random() * colors.length)];
+
+  for (let i = 0; i < 100; i++) {
+    particles.push(new Particle(x, y, color));
+  }
+}
+
+// 毎秒1発以上の花火を発射
+setInterval(launchFirework, 600);
+
+function animate() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+  ctx.fillRect(0, 0, W, H);
+
+  particles = particles.filter(p => !p.isDead());
+  particles.forEach(p => {
+    p.update();
+    p.draw(ctx);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// ウィンドウサイズ変更時にキャンバスも調整
+window.addEventListener('resize', () => {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W;
+  canvas.height = H;
+});
+</script>
+</body>
+</html>
