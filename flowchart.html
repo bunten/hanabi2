@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>フローチャート練習</title>
+
+<style>
+
+body{
+    font-family:sans-serif;
+    text-align:center;
+}
+
+.shape{
+    margin:10px auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:18px;
+}
+
+.startend{
+    width:220px;
+    height:70px;
+    border:3px solid black;
+    border-radius:35px;
+}
+
+.process{
+    width:220px;
+    height:70px;
+    border:3px solid black;
+}
+
+.decision{
+    width:150px;
+    height:150px;
+    border:3px solid black;
+    transform:rotate(45deg);
+}
+
+.decision input{
+    transform:rotate(-45deg);
+    width:100px;
+    text-align:center;
+}
+
+.arrow{
+    font-size:30px;
+}
+
+input{
+    border:none;
+    text-align:center;
+    font-size:18px;
+    width:180px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>フローチャートを完成させよう</h2>
+
+<div class="shape startend">
+    <input value="開始">
+</div>
+
+<div class="arrow">↓</div>
+
+<div class="shape process">
+    <input placeholder="処理を書く">
+</div>
+
+<div class="arrow">↓</div>
+
+<div class="shape decision">
+    <input placeholder="条件を書く">
+</div>
+
+<div class="arrow">↓</div>
+
+<div class="shape process">
+    <input placeholder="処理を書く">
+</div>
+
+<div class="arrow">↓</div>
+
+<div class="shape startend">
+    <input value="終了">
+</div>
+
+</body>
+</html>
